@@ -15,6 +15,10 @@
     "includes": true
   },
   {
+    "url": "/diary/",
+    "label": "Diary"
+  },
+  {
     "url": "/wcdt/",
     "label": "Trust",
     "includes": true

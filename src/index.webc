@@ -8,34 +8,74 @@ headerAlt: "East bank, Westmuir"
 headerPosition: center
 ---
 
-<!-- <div class="ui-card ui-outlined color-outline breakout"> -->
-<!--   <hgroup> -->
-<!--     <h3>VILLAGE HALL NEWS</h3> -->
-<!--     <p>What a year it has been for the hall committee! New walls, windows and -->
-<!--       doors (and soon a new roof) outside and inside new curtains, chairs and -->
-<!--       crockery, much paid for through successfully applied for grants. All -->
-<!--       that's needed now are some new people to join the committee to help take -->
-<!--       all the good work forward. We meet about four times a year and run a few -->
-<!--       fund-raising events to keep the hall coffers in good shape. Please -->
-<!--       consider joining us, we're friendly, open to new ideas and would be -->
-<!--       delighted to see you! -->
-<!--       <div class="home-cta-text-footer"> -->
-<!--         For more information please contact Ann ( -->
-<!--         <a href="mailto: volunteers@westmuir.org.uk" -->
-<!--           >volunteers&#64;westmuir.org.uk </a -->
-<!--         >) -->
-<!--       <!-- or join us at the AGM on 16th June, at 7.30pm. Thanks! -->
-<!--     </p> -->
-<!--   </hgroup></div> -->
-<h2 class="main-heading">Latest</h2>
+<section class="home-hall-grid breakout">
+  <div class="hall-overview ui-card">
+    <h2>Westmuir Village Hall</h2>
+    <p class="lead">
+      A warm, accessible community hub in the heart of Westmuir — recently
+      refurbished with new walls, windows, doors, curtains, chairs, and
+      crockery. Available for local clubs, classes, family celebrations, and
+      community events.
+    </p>
+    <ul class="hall-highlights">
+      <li>Flexible main hall for classes, meetings &amp; celebrations</li>
+      <li>Modernised kitchen facilities &amp; crockery</li>
+      <li>Community defibrillator on-site</li>
+    </ul>
+    <p class="hall-enquiry">
+      Check <a href="/Westmuir Hall/bookings/">hall availability</a> or
+      <a href="/contact/">contact us</a> to enquire about a booking.
+    </p>
+  </div>
+  <aside class="hall-upcoming ui-card">
+    <div class="upcoming-header">
+      <h3>Next 2 Weeks at the Hall</h3>
+      <a href="/diary/" class="diary-link">View full diary →</a>
+    </div>
+    <div
+      hx-get="/api/upcoming?days=14&dedupe=1&compact=1"
+      hx-trigger="load"
+      hx-swap="innerHTML"
+      class="upcoming-container"
+    >
+      <p class="loading-text">Loading upcoming events...</p>
+    </div>
+  </aside>
+</section>
 
-<postslist-articles
-  class="posts-articles"
-  :@list="head(categoryFilter($data.collections.posts, 'featured'), -2)"
-></postslist-articles>
-<postslist-cards
-  :@list="slice(categoryFilter($data.collections.posts, 'featured'), -2)"
-></postslist-cards>
+<section class="home-features-grid breakout">
+  <article class="feature-card ui-card">
+    <h3>Westmuir Community Development Trust (WCDT)</h3>
+    <p>
+      Established to support local initiatives, WCDT manages the award-winning
+      Westmuir Community Woodland Park and works with residents to sustain
+      village amenities and community projects.
+    </p>
+    <a href="/wcdt/info/" class="feature-link">Explore WCDT →</a>
+  </article>
+
+  <article class="feature-card ui-card">
+    <h3>Westmuir Resilience Hub</h3>
+    <p>
+      Westmuir’s community resilience and emergency support hub at the Village
+      Hall, equipped with backup power to keep residents warm, connected, and
+      supported during severe weather or outages.
+    </p>
+    <a href="/resilience/" class="feature-link">Visit Resilience Hub →</a>
+  </article>
+</section>
+
+<section class="home-gallery breakout">
+  <div class="gallery-header">
+    <h3>Recent Activity &amp; Village Life</h3>
+    <a href="/woodland/" class="diary-link">Explore the Woodland →</a>
+  </div>
+  <image-lightbox-gallery
+    class="image-gallery-section"
+    :collection="$data.galleries['woodland-scenes'].slice(0, 5)"
+    layout="bento"
+  ></image-lightbox-gallery>
+</section>
 
 <div class="container" name="logos">
   <div class="section-logos">
@@ -87,30 +127,190 @@ headerPosition: center
 </div>
 
 <style>
-  /* .posts-articles { */
-  /*   grid-column: breakout-start / breakout-end; */
-  /* } */
-  .color-outline {
-    --border-color: var(--primary);
-    border-radius: var(--radius-3);
-    p {
-      max-inline-size: 95ch;
-    }
-    margin-block: var(--size-fluid-3);
-  }
-  .section-cards {
-    --section-color: light-dark(var(--grey-9), var(--grey-2));
-    --section-bg: light-dark(var(--cyan-2), var(--cyan-9));
+  .home-hall-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--size-6);
+    margin-block: var(--size-6);
 
-    &.breakout {
-      grid-column: breakout;
-      max-inline-size: none;
+    @media (min-width: 900px) {
+      grid-template-columns: 1.3fr 1fr;
+      align-items: start;
     }
   }
-  .main-heading {
-    font-size: 2rem;
-    text-shadow: rgb(0 0 0 / 20%) 0 0 3px;
-    border-bottom: 1px solid #313544;
+
+  .hall-overview,
+  .hall-upcoming {
+    background: var(--surface-2);
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-3);
+    padding: var(--size-6);
+  }
+
+  .hall-overview h2 {
+    margin-top: 0;
+  }
+
+  .hall-highlights {
+    margin-block: var(--size-4);
+    padding-inline-start: var(--size-5);
+    display: grid;
+    gap: var(--size-2);
+  }
+
+  .hall-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-3);
+    margin-top: var(--size-5);
+  }
+
+  .hall-ctas .btn-primary,
+  .hall-ctas .btn-secondary {
+    display: inline-block;
+    padding: var(--size-2) var(--size-5);
+    border-radius: var(--radius-2);
+    font-weight: var(--font-weight-7);
+    text-decoration: none;
+  }
+
+  .hall-ctas .btn-primary {
+    background: var(--primary);
+    color: var(--surface-1);
+  }
+
+  .hall-ctas .btn-secondary {
+    background: var(--surface-3);
+    color: var(--text-1);
+  }
+
+  .upcoming-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--size-3);
+    margin-bottom: var(--size-4);
+    border-bottom: var(--border-size-1) solid var(--surface-3);
+    padding-bottom: var(--size-2);
+  }
+
+  .upcoming-header h3 {
+    margin: 0;
+  }
+
+  .diary-link {
+    font-size: var(--font-size-1);
+    font-weight: var(--font-weight-6);
+    white-space: nowrap;
+  }
+
+  .upcoming-day-group {
+    margin-bottom: var(--size-4);
+  }
+
+  .upcoming-day-heading {
+    margin: 0 0 var(--size-2);
+    font-size: var(--font-size-1);
+    color: var(--text-2);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .upcoming-day-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--size-2);
+  }
+
+  .upcoming-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--size-2);
+    padding: var(--size-2) var(--size-3);
+    background: var(--surface-1);
+    border-radius: var(--radius-2);
+    border-left: 3px solid var(--green-6);
+    font-size: var(--font-size-1);
+  }
+
+  .upcoming-item.status-tentative {
+    border-left-color: var(--yellow-6);
+  }
+
+  .upcoming-time {
+    font-weight: var(--font-weight-7);
+    color: var(--text-1);
+  }
+
+  .upcoming-compact-item {
+    padding: var(--size-1) var(--size-3);
+  }
+
+  .upcoming-compact-date {
+    font-weight: var(--font-weight-7);
+    color: var(--text-2);
+    min-width: 6.5rem;
+  }
+
+  .home-features-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--size-6);
+    margin-block: var(--size-6);
+
+    @media (min-width: 768px) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .feature-card {
+    background: var(--surface-2);
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-3);
+    padding: var(--size-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-3);
+  }
+
+  .feature-card h3 {
+    margin: 0;
+  }
+
+  .feature-card p {
+    margin: 0;
+    flex: 1;
+  }
+
+  .feature-link {
+    font-weight: var(--font-weight-7);
+    text-decoration: none;
+  }
+
+  .home-gallery {
+    margin-block: var(--size-7);
+  }
+
+  .gallery-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--size-3);
+    margin-bottom: var(--size-4);
+  }
+
+  .gallery-header h3 {
+    margin: 0;
+  }
+
+  .logo-item img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: var(--radius-2);
   }
 
   .section-logos {
@@ -133,5 +333,8 @@ headerPosition: center
       display: flex;
       justify-content: center;
     }
+  }
+  .section-logos p {
+    max-inline-size: 75ch;
   }
 </style>

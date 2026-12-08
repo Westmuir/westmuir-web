@@ -35,22 +35,15 @@
     "markdown-it-attrs": "^5.0.1",
     "markdown-it-container": "^4.0.0",
     "markdown-it-footnote": "^4.0.0",
-    "material-symbols": "^0.48.3",
-    "nanoid": "^6.0.2",
-    "open-props": "^1.7.23",
-    "pdf-parse": "^2.4.5"
+    "open-props": "^1.7.23"
   },
   "devDependencies": {
     "browserslist": "^4.29.5",
     "concurrently": "^10.0.7",
     "del-cli": "^8.0.1",
-    "npm-run-all": "^4.1.5",
     "prettier": "^3.10.0",
     "prettier-plugin-organize-imports": "^4.3.0",
-    "purgecss": "^9.1.0",
-    "rimraf": "^6.1.4",
     "serve": "^14.2.7",
-    "stylelint": "^18.0.0",
     "wrangler": "^4.171.1"
   },
   "prettier": {

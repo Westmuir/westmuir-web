@@ -1,0 +1,145 @@
+---
+title: "Village Hall Diary"
+description: "What's on at Westmuir Village Hall over the next 60 days"
+---
+
+<section class="diary-page">
+  <!-- <div class="diary-intro"> -->
+  <!--   <p> -->
+  <!--     Upcoming approved and tentative bookings at Westmuir Village Hall for the -->
+  <!--     next 60 days. -->
+  <!--   </p> -->
+  <!-- </div> -->
+
+  <div class="diary-toolbar">
+    <div class="diary-toggle" role="group" aria-label="Diary filter">
+      <button
+        type="button"
+        class="toggle-btn is-active"
+        hx-get="/api/upcoming?days=60"
+        hx-target="#diary-list"
+        hx-swap="innerHTML"
+        onclick="
+          this.parentElement
+            .querySelectorAll('.toggle-btn')
+            .forEach((b) => b.classList.remove('is-active'));
+          this.classList.add('is-active');
+        "
+      >
+        Upcoming (Next 60 Days)
+      </button>
+      <button
+        type="button"
+        class="toggle-btn"
+        hx-get="/api/upcoming?days=60&past=1"
+        hx-target="#diary-list"
+        hx-swap="innerHTML"
+        onclick="
+          this.parentElement
+            .querySelectorAll('.toggle-btn')
+            .forEach((b) => b.classList.remove('is-active'));
+          this.classList.add('is-active');
+        "
+      >
+        Show Past Events
+      </button>
+    </div>
+
+    <a id="diary-cta" href="/contact/" class="btn-book-hall"
+      >Enquire About Booking</a
+    >
+  </div>
+
+  <div
+    id="diary-list"
+    hx-get="/api/upcoming?days=60"
+    hx-trigger="load"
+    hx-swap="innerHTML"
+    class="diary-list-container"
+  >
+    <p class="loading-text">Loading hall diary...</p>
+  </div>
+</section>
+
+<script>
+  if (document.cookie.split(";").some((c) => c.trim() === "user_role=admin")) {
+    const cta = document.getElementById("diary-cta");
+    if (cta) {
+      cta.href = "/admin/";
+      cta.textContent = "Manage Bookings";
+    }
+  }
+</script>
+
+<style>
+  .diary-page {
+    display: grid;
+    gap: var(--size-5);
+    margin-block: var(--size-5);
+  }
+
+  .diary-intro {
+    background: var(--surface-2);
+    padding: var(--size-5);
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-3);
+  }
+
+  .diary-intro p {
+    margin: 0;
+  }
+
+  .diary-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--size-3);
+  }
+
+  .btn-book-hall {
+    display: inline-block;
+    background: var(--primary);
+    color: var(--surface-1);
+    padding: var(--size-2) var(--size-5);
+    border-radius: var(--radius-2);
+    font-weight: var(--font-weight-7);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .diary-toggle {
+    display: inline-flex;
+    gap: var(--size-2);
+    background: var(--surface-2);
+    padding: var(--size-1);
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-2);
+  }
+
+  .toggle-btn {
+    background: transparent;
+    color: var(--text-2);
+    border: none;
+    padding: var(--size-2) var(--size-4);
+    border-radius: var(--radius-1);
+    font-weight: var(--font-weight-6);
+    cursor: pointer;
+  }
+
+  .toggle-btn.is-active {
+    background: var(--primary);
+    color: var(--surface-1);
+  }
+
+  .diary-list-container {
+    background: var(--surface-2);
+    padding: var(--size-5);
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-3);
+  }
+
+  .upcoming-day-group.status-past {
+    opacity: 0.6;
+  }
+</style>

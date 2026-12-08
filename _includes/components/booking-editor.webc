@@ -1,0 +1,191 @@
+<booking-editor class="booking-editor-card">
+  <h2 class="editor-heading">Create Booking</h2>
+
+  <form class="booking-editor-form">
+    <input type="hidden" name="id" value="" />
+
+    <div class="editor-grid">
+      <div class="form-group">
+        <label for="be-name">Event / Group Name</label>
+        <input type="text" id="be-name" name="name" placeholder="e.g. Yoga Class" required />
+      </div>
+
+      <div class="form-group">
+        <label for="be-type">Booking Type</label>
+        <select id="be-type" name="is_recurring">
+          <option value="0">Single Event</option>
+          <option value="1">Recurring Group</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="be-date">Date / Start Date</label>
+        <input type="date" id="be-date" name="date" required />
+      </div>
+
+      <div class="form-group recurring-only" hidden>
+        <label for="be-day">Day of Week</label>
+        <select id="be-day" name="day_of_week">
+          <option value="1">Monday</option>
+          <option value="2">Tuesday</option>
+          <option value="3">Wednesday</option>
+          <option value="4">Thursday</option>
+          <option value="5">Friday</option>
+          <option value="6">Saturday</option>
+          <option value="0">Sunday</option>
+        </select>
+      </div>
+
+      <div class="form-group recurring-only" hidden>
+        <label for="be-wom">Frequency / Repeat</label>
+        <select id="be-wom" name="week_of_month">
+          <option value="">Every week</option>
+          <option value="1">1st of the month</option>
+          <option value="2">2nd of the month</option>
+          <option value="3">3rd of the month</option>
+          <option value="4">4th of the month</option>
+          <option value="5">5th of the month</option>
+        </select>
+      </div>
+
+      <div class="form-group recurring-only" hidden>
+        <label for="be-end-date">End Date (Optional)</label>
+        <input type="date" id="be-end-date" name="end_date" />
+      </div>
+
+      <div class="form-group">
+        <label for="be-start-time">Start Time</label>
+        <select id="be-start-time" name="start_time">
+          <option value="">All day</option>
+          <option value="08:00">08:00</option>
+          <option value="08:30">08:30</option>
+          <option value="09:00">09:00</option>
+          <option value="09:30">09:30</option>
+          <option value="10:00">10:00</option>
+          <option value="10:30">10:30</option>
+          <option value="11:00">11:00</option>
+          <option value="11:30">11:30</option>
+          <option value="12:00">12:00</option>
+          <option value="12:30">12:30</option>
+          <option value="13:00">13:00</option>
+          <option value="13:30">13:30</option>
+          <option value="14:00">14:00</option>
+          <option value="14:30">14:30</option>
+          <option value="15:00">15:00</option>
+          <option value="15:30">15:30</option>
+          <option value="16:00">16:00</option>
+          <option value="16:30">16:30</option>
+          <option value="17:00">17:00</option>
+          <option value="17:30">17:30</option>
+          <option value="18:00">18:00</option>
+          <option value="18:30">18:30</option>
+          <option value="19:00">19:00</option>
+          <option value="19:30">19:30</option>
+          <option value="20:00">20:00</option>
+          <option value="20:30">20:30</option>
+          <option value="21:00">21:00</option>
+          <option value="21:30">21:30</option>
+          <option value="22:00">22:00</option>
+          <option value="22:30">22:30</option>
+          <option value="23:00">23:00</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="be-end-time">End Time</label>
+        <select id="be-end-time" name="end_time">
+          <option value="">All day</option>
+          <option value="08:00">08:00</option>
+          <option value="08:30">08:30</option>
+          <option value="09:00">09:00</option>
+          <option value="09:30">09:30</option>
+          <option value="10:00">10:00</option>
+          <option value="10:30">10:30</option>
+          <option value="11:00">11:00</option>
+          <option value="11:30">11:30</option>
+          <option value="12:00">12:00</option>
+          <option value="12:30">12:30</option>
+          <option value="13:00">13:00</option>
+          <option value="13:30">13:30</option>
+          <option value="14:00">14:00</option>
+          <option value="14:30">14:30</option>
+          <option value="15:00">15:00</option>
+          <option value="15:30">15:30</option>
+          <option value="16:00">16:00</option>
+          <option value="16:30">16:30</option>
+          <option value="17:00">17:00</option>
+          <option value="17:30">17:30</option>
+          <option value="18:00">18:00</option>
+          <option value="18:30">18:30</option>
+          <option value="19:00">19:00</option>
+          <option value="19:30">19:30</option>
+          <option value="20:00">20:00</option>
+          <option value="20:30">20:30</option>
+          <option value="21:00">21:00</option>
+          <option value="21:30">21:30</option>
+          <option value="22:00">22:00</option>
+          <option value="22:30">22:30</option>
+          <option value="23:00">23:00</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="be-url">Info / Post URL (Optional)</label>
+        <input type="text" id="be-url" name="url" list="post-urls" placeholder="e.g. /blog/craft-club/craft-club/" />
+      </div>
+
+      <div class="form-group">
+        <label for="be-status">Status</label>
+        <select id="be-status" name="status">
+          <option value="approved">Approved</option>
+          <option value="tentative">Tentative</option>
+          <option value="denied">Denied</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="editor-actions">
+      <button type="submit" class="btn-primary">Save Booking</button>
+      <button type="button" class="btn-secondary btn-reset">Cancel / New</button>
+      <button type="button" class="btn-danger btn-delete" hidden>Delete</button>
+    </div>
+
+    <p class="editor-status" role="status" aria-live="polite"></p>
+  </form>
+</booking-editor>
+
+<script type="module" src="/js/booking-editor.js" webc:keep></script>
+
+<style>
+  .booking-editor-card {
+    display: block;
+    background: var(--surface-2);
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-3);
+    padding: var(--size-5);
+    margin-bottom: var(--size-6);
+  }
+
+  .editor-heading {
+    margin-top: 0;
+  }
+
+  .editor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--size-3);
+  }
+
+  .editor-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-3);
+    margin-top: var(--size-4);
+  }
+
+  .editor-status {
+    margin-top: var(--size-3);
+    font-weight: var(--font-weight-6);
+  }
+</style>

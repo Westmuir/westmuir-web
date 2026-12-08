@@ -1,86 +1,16 @@
----
-title: "Admin Dashboard - Westmuir Village"
----
+<div class="admin-dashboard">
+  <h1>Hall Bookings Administration</h1>
 
-<div class="admin-panel-wrapper">
-  <h1>Westmuir Village Hall Admin Panel</h1>
-  <p>Review and manage requested facility rental slots below.</p>
+  <datalist id="post-urls">
+    <option
+      webc:for="post of reverse($data.collections.posts)"
+      :value="post.url"
+      :label="post.data.title"
+    ></option>
+  </datalist>
 
-  <!-- 1. The Weekly Block Booking Form -->
-  <div class="admin-card">
-    <h2 class="card-title">Set Up Weekly Block Booking</h2>
-    <div id="recurring-result">
-      <form
-        hx-post="/admin/create-recurring"
-        hx-target="#recurring-result"
-        hx-swap="innerHTML"
-      >
-        <div class="form-row">
-          <div class="form-group">
-            <label for="rec-name">Event / Group Name</label>
-            <input
-              type="text"
-              id="rec-name"
-              name="name"
-              placeholder="e.g. Yoga Class"
-              required
-            />
-          </div>
-          <div class="form-group">
-            <label for="rec-day">Day of the Week</label>
-            <select id="rec-day" name="day_of_week" required>
-              <option value="1">Mondays</option>
-              <option value="2">Tuesdays</option>
-              <option value="3">Wednesdays</option>
-              <option value="4">Thursdays</option>
-              <option value="5">Fridays</option>
-              <option value="6">Saturdays</option>
-              <option value="0">Sundays</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="rec-start">Start From Date</label>
-            <input type="date" id="rec-start" name="start_date" required />
-          </div>
-          <div class="form-group">
-            <label for="rec-end">End Date (Optional)</label>
-            <input type="date" id="rec-end" name="end_date" />
-          </div>
-          <button type="submit" class="btn-primary">Lock Out Schedule</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- 2. The Dynamic Queue -->
-  <div class="admin-queue-header">
-    <h2>All Facility Rental Requests</h2>
-
-    <!-- Client-side filter switch using a tiny piece of semantic inline JS -->
-    <label class="toggle-filter-label">
-      <input
-        type="checkbox"
-        id="toggle-cancelled"
-        onchange="
-          document.body.classList.toggle('hide-cancelled', !this.checked)
-        "
-        checked
-      />
-      Show Cancelled Bookings
-    </label>
-  </div>
-  <!-- HTMX fetches the rows from our protected function as soon as the admin logs in -->
-  <div
-    class="dashboard-list"
-    hx-get="/admin/queue"
-    hx-trigger="load"
-    hx-swap="innerHTML"
-  >
-    <p>Loading administrative logs...</p>
-  </div>
+  <booking-editor></booking-editor>
+  <booking-selector></booking-selector>
 </div>
 
 <style>

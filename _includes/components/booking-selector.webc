@@ -1,0 +1,94 @@
+<booking-selector class="booking-selector-card">
+  <div class="selector-controls">
+    <input type="search" class="selector-search" placeholder="Search bookings..." aria-label="Search bookings" />
+    <select class="selector-status" aria-label="Filter by status">
+      <option value="">All statuses</option>
+      <option value="approved">Approved</option>
+      <option value="tentative">Tentative</option>
+      <option value="denied">Denied</option>
+      <option value="cancelled">Cancelled</option>
+    </select>
+    <select class="selector-type" aria-label="Filter by type">
+      <option value="">All types</option>
+      <option value="0">Single</option>
+      <option value="1">Recurring</option>
+    </select>
+  </div>
+
+  <div class="selector-list" role="list">
+    <p>Loading bookings...</p>
+  </div>
+
+  <div class="selector-pagination" hidden>
+    <button type="button" class="btn-prev">← Prev</button>
+    <span class="page-info"></span>
+    <button type="button" class="btn-next">Next →</button>
+  </div>
+</booking-selector>
+
+<script type="module" src="/js/booking-selector.js" webc:keep></script>
+
+<style>
+  .booking-selector-card {
+    display: block;
+    background: var(--surface-2);
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-3);
+    padding: var(--size-5);
+  }
+
+  .selector-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-3);
+    margin-bottom: var(--size-4);
+  }
+
+  .selector-search {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .selector-list {
+    display: grid;
+    gap: var(--size-3);
+  }
+
+  .selector-item {
+    background: var(--surface-1);
+    border: var(--border-size-1) solid var(--surface-3);
+    border-radius: var(--radius-2);
+    padding: var(--size-3);
+    display: grid;
+    gap: var(--size-2);
+  }
+
+  .selector-item-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--size-2);
+  }
+
+  .selector-item-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--size-2);
+  }
+
+  .selector-quick-actions {
+    display: flex;
+    gap: var(--size-2);
+    flex-wrap: wrap;
+  }
+
+  .selector-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: var(--size-4);
+  }
+</style>
