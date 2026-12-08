@@ -1,7 +1,7 @@
-// functions/helpers/auth.js
-export async function getSessionRole(context) {
+// src/helpers/auth.js
+export async function getSessionRole(c) {
   // 1. Extract the session cookie
-  const cookieHeader = context.request.headers.get('Cookie') || '';
+  const cookieHeader = c.req.header('Cookie') || '';
   const match = cookieHeader.match(/session=([^;]+)/);
   const token = match ? match[1] : null;
 
@@ -11,7 +11,7 @@ export async function getSessionRole(context) {
     const now = Math.floor(Date.now() / 1000);
 
     // 2. Query D1 to verify the token is still active
-    const session = await context.env.curling_league
+    const session = await c.env.village_hall
       .prepare(
         `
       SELECT users.role

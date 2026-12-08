@@ -1,26 +1,26 @@
-// Ensure you have Node compatibility enabled in wrangler.toml or via compatibility flags
+// src/routes/auth.js
 import crypto from 'node:crypto';
-
+import { Hono } from 'hono';
 import { html } from '../helpers/html.js';
 
-export async function onRequestPost(context) {
-  const formData = await context.request.formData();
+const auth = new Hono();
+
+auth.post('/api/login', async c => {
+  const formData = await c.req.formData();
   const username = formData.get('username');
   const password = formData.get('password');
   const nextPath = formData.get('next') || '/admin';
-  const db = context.env.village_hall;
+  const db = c.env.village_hall;
 
   // 1. Fetch the user row from D1
   const user = await db.prepare('SELECT id, password_hash, role FROM users WHERE username = ?').bind(username).first();
 
   // 2. Safely verify the scrypt hash
   if (!user || !verifyScrypt(password, user.password_hash)) {
-    return new Response(html`<p style="color:red;">Invalid username or password.</p>`, {
-      status: 200,
-    });
+    return c.html(html`<p style="color:red;">Invalid username or password.</p>`, 200);
   }
 
-  // Inside functions/api/login.js (Right after a successful login verification)
+  // Clean up expired sessions
   const nowSeconds = Math.floor(Date.now() / 1000);
   await db.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(nowSeconds).run();
 
@@ -33,9 +33,9 @@ export async function onRequestPost(context) {
     .prepare('INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)')
     .bind(sessionToken, user.id, expiresAt)
     .run();
+
   // 5. Build environment-aware cookie headers
-  // Only enforce HTTPS/Secure if running in the live Cloudflare production environment
-  const isProduction = context.env.CF_PAGES === '1';
+  const isProduction = new URL(c.req.url).protocol === 'https:';
   const secureFlag = isProduction ? ' Secure;' : '';
 
   const headers = new Headers({ 'HX-Redirect': nextPath });
@@ -44,11 +44,41 @@ export async function onRequestPost(context) {
     `session=${sessionToken}; Path=/; HttpOnly;${secureFlag} SameSite=Strict; Max-Age=86400`,
   );
   headers.append('Set-Cookie', `user_role=${user.role}; Path=/;${secureFlag} SameSite=Strict; Max-Age=86400`);
+
   return new Response('Success', {
     status: 200,
     headers,
   });
-}
+});
+
+auth.post('/api/logout', async c => {
+  // 1. Extract the session cookie to identify what token to destroy
+  const cookieHeader = c.req.header('Cookie') || '';
+  const match = cookieHeader.match(/session=([^;]+)/);
+  const token = match ? match[1] : null;
+
+  const db = c.env.village_hall;
+  if (token) {
+    try {
+      // 2. Remove the session from D1 so the token is immediately invalidated
+      await db.prepare('DELETE FROM sessions WHERE token = ?').bind(token).run();
+    } catch (error) {
+      console.error('Failed to delete session from D1:', error);
+    }
+  }
+
+  const isProduction = new URL(c.req.url).protocol === 'https:';
+  const secureFlag = isProduction ? ' Secure;' : '';
+
+  const headers = new Headers({ 'HX-Redirect': '/' });
+  headers.append('Set-Cookie', `session=; Path=/; HttpOnly;${secureFlag} SameSite=Strict; Max-Age=0`);
+  headers.append('Set-Cookie', `user_role=; Path=/;${secureFlag} SameSite=Strict; Max-Age=0`);
+
+  return new Response('Logged Out', {
+    status: 200,
+    headers,
+  });
+});
 
 function verifyScrypt(password, storedHash) {
   try {
@@ -83,3 +113,5 @@ function verifyScrypt(password, storedHash) {
     return false;
   }
 }
+
+export default auth;
