@@ -1,7 +1,7 @@
-// functions/_utils/html.js
+// src/helpers/html.js
 
 /**
- * Stripless html template literal tag for Cloudflare Functions.
+ * Stripless html template literal tag for Cloudflare Workers.
  * Unlocks Neovim formatting and cleanly flattens map loops without escaping.
  */
 export const html = (strings, ...values) =>
