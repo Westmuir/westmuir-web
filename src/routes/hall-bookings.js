@@ -1,57 +1,13 @@
-// src/routes/public-api.js
+// src/routes/hall-bookings.js
 import { Hono } from 'hono';
 import { getSessionRole } from '../helpers/auth.js';
+import { formatRecurringBadge, formatTimeRange, formatUkDate, getUkToday } from '../helpers/formatters.js';
 import { html } from '../helpers/html.js';
 import { expandBookingsForRange, getWeekOfMonth, isValidBookingUrl, timesOverlap } from '../helpers/schedule.js';
 
-const publicApi = new Hono();
+const hallBookings = new Hono();
 
-publicApi.get('/api/bookings', async c => {
-  const db = c.env.village_hall;
-
-  try {
-    // Fetch both approved and tentative bookings
-    const { results } = await db
-      .prepare("SELECT * FROM bookings WHERE status IN ('approved', 'tentative') ORDER BY is_recurring DESC, date ASC")
-      .all();
-
-    if (!results || results.length === 0) {
-      return c.html(html`<p class="no-bookings">No events scheduled at the moment.</p>`);
-    }
-
-    let booking_html = html`<ul class="bookings-list"></ul>`;
-
-    results.forEach(b => {
-      if (b.is_recurring) {
-        const days = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
-
-        booking_html += html`
-          <li class="booking-item recurring status-${b.status}">
-            <span class="booking-meta"><strong>Every ${days[b.day_of_week]}</strong> — ${b.name}</span>
-            <span class="booking-badge"><span class="repeat-icon">↻</span> Weekly</span>
-          </li>
-        `;
-      } else {
-        // Include status-${b.status} so WebC can style tentative vs approved slots differently
-        const label = b.status === 'tentative' ? '⏳ Hold' : '✅ Booked';
-        booking_html += html`
-          <li class="booking-item single status-${b.status}">
-            <span class="booking-meta"><strong>${b.date}</strong> — ${b.name}</span>
-            <span class="booking-badge">${label}</span>
-          </li>
-        `;
-      }
-    });
-
-    booking_html += html`</ul>`;
-
-    return c.html(booking_html, 200, { 'Cache-Control': 'no-cache' });
-  } catch (error) {
-    return c.html(html`<p class="error-text">⚠️ Unable to load bookings right now.</p>`, 500);
-  }
-});
-
-publicApi.post('/api/book', async c => {
+hallBookings.post('/api/book', async c => {
   try {
     const role = await getSessionRole(c);
     if (role !== 'admin') {
@@ -184,204 +140,11 @@ publicApi.post('/api/book', async c => {
   }
 });
 
-publicApi.post('/api/submit-contact', async c => {
-  try {
-    const env = c.env;
-    const formData = await c.req.formData();
-
-    // 1. Grab the Turnstile token sent by htmx
-    const turnstileToken = formData.get('cf-turnstile-response');
-    const secretKey = env.TURNSTILE_SECRET;
-
-    // 2. Validate the token against Cloudflare's verification endpoint
-    const verifyResponse = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        secret: secretKey,
-        response: turnstileToken,
-      }),
-    });
-
-    const verifyResult = await verifyResponse.json();
-
-    // 3. If Turnstile flags the submission as a bot, reject the request immediately
-    if (!verifyResult.success) {
-      return c.html(
-        html`<p style="color: var(--red); padding: 1rem; border: 1px solid var(--red); border-radius: 0.5rem;">
-          Security verification failed. Please refresh and try again.
-        </p>`,
-        403,
-      );
-    }
-
-    // Parse the incoming standard URL-encoded form data sent by htmx
-    const firstName = formData.get('first_name');
-    const lastName = formData.get('last_name');
-    const email = formData.get('email');
-    const queryType = formData.get('query');
-    const message = formData.get('message');
-
-    const successHTML = html`
-      <div id="contact-container" style="text-align: center; padding: var(--size-4) 0;">
-        <h1 style="color: var(--primary, #000); margin-bottom: var(--size-2);">Thank You!</h1>
-        <p>
-          Thanks for reaching out, <strong>${firstName}</strong>. We've received your request regarding "${queryType}"
-          and our team will be in touch with you soon.
-        </p>
-      </div>
-    `;
-
-    if (env.SEND_EMAIL && env.CONTACT_TO_ADDRESS) {
-      const apiBody = JSON.stringify({
-        sender: {
-          name: 'Westmuir Contact Form',
-          email: 'no-reply@westmuir.org.uk',
-        },
-        to: [
-          {
-            email: env.CONTACT_TO_ADDRESS,
-            name: 'Site Administrator',
-          },
-        ],
-        replyTo: {
-          email: String(email),
-          name: `${firstName} ${lastName}`,
-        },
-        subject: `New Contact Submission: ${queryType}`,
-        htmlContent: html`
-          <h3>New Message Received From Westmuir Website</h3>
-          <p><strong>Name:</strong> ${firstName} ${lastName}</p>
-          <p><strong>Email:</strong> ${email}</p>
-          <p><strong>Query Type:</strong> ${queryType}</p>
-          <p><strong>Message:</strong></p>
-          <div style="padding: 1rem; background: #f4f4f5; border-left: 4px solid #71717a; white-space: pre-wrap;">
-            ${message}
-          </div>
-        `,
-      });
-
-      const brevoResponse = await fetch('https://api.brevo.com/v3/smtp/email', {
-        method: 'POST',
-        headers: {
-          accept: 'application/json',
-          'content-type': 'application/json',
-          'api-key': env.BREVO_API_KEY,
-        },
-        body: apiBody,
-      });
-
-      if (!brevoResponse.ok) {
-        const errorText = await brevoResponse.text();
-        console.error('Brevo API Error Details:', errorText);
-      }
-    }
-
-    return c.html(successHTML);
-  } catch (error) {
-    return c.html(html`<p style="color: var(--red);">Server error. Please try submitting again later.</p>`, 500);
-  }
-});
-
-publicApi.get('/api/generator', async c => {
-  try {
-    const db = c.env.village_hall;
-
-    const { results } = await db
-      .prepare(
-        `
-      SELECT * FROM generator_logs
-      ORDER BY date DESC, time_start DESC
-    `,
-      )
-      .all();
-
-    return c.json(results, 200, { 'Cache-Control': 'no-store' });
-  } catch (error) {
-    return c.json({ error: error.message }, 500);
-  }
-});
-
-publicApi.get('/api/generator/summary', async c => {
-  try {
-    const db = c.env.village_hall;
-
-    const { results } = await db
-      .prepare(
-        `
-      SELECT
-          strftime('%Y', date) AS summary_year,
-          COUNT(id) AS total_runs,
-          ROUND(SUM(unixepoch(date || 'T' || time_end) - unixepoch(date || 'T' || time_start)) / 3600.0, 1) AS total_hours_run,
-          SUM(fuel_start - fuel_end) AS total_fuel_used,
-          ROUND(SUM(fuel_start - fuel_end) / (SUM(unixepoch(date || 'T' || time_end) - unixepoch(date || 'T' || time_start)) / 3600.0), 2) AS avg_burn_rate
-      FROM generator_logs
-      WHERE fuel_start IS NOT NULL AND fuel_end IS NOT NULL
-      GROUP BY summary_year
-      ORDER BY summary_year DESC
-    `,
-      )
-      .all();
-
-    return c.json(results, 200, { 'Cache-Control': 'public, max-age=600' });
-  } catch (error) {
-    return c.json({ error: error.message }, 500);
-  }
-});
-
-/**
- * Format a YYYY-MM-DD date in UK style (e.g., "Thu 10 Dec").
- */
-function formatUkDate(dateStr) {
-  const [y, m, d] = dateStr.split('-').map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d));
-  return new Intl.DateTimeFormat('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  }).format(dt);
-}
-
-/**
- * Get today's YYYY-MM-DD in Europe/London.
- */
-function getLondonToday() {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/London',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
-}
-
-/**
- * Format a booking's time range for display.
- */
-function formatTimeRange(startTime, endTime) {
-  if (startTime && endTime) return `${startTime}–${endTime}`;
-  if (startTime) return `${startTime}`;
-  return 'All day';
-}
-
-/**
- * Format a recurring badge label (e.g. "↻ Weekly" or "↻ Monthly (1st Thursday)").
- */
-function formatRecurringBadge(ev) {
-  if (!ev.is_recurring) return '';
-  if (!ev.week_of_month) return '<span class="booking-badge">↻ Weekly</span>';
-  const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  const ordinals = ['', '1st', '2nd', '3rd', '4th', '5th'];
-  const dayIdx = ev.day_of_week ?? new Date(ev.date).getUTCDay();
-  const ord = ordinals[ev.week_of_month] || `${ev.week_of_month}th`;
-  return `<span class="booking-badge">↻ Monthly (${ord} ${days[dayIdx]})</span>`;
-}
-
-publicApi.get('/api/calendar', async c => {
+hallBookings.get('/api/calendar', async c => {
   const db = c.env.village_hall;
 
   try {
-    const londonToday = getLondonToday();
+    const londonToday = getUkToday();
     const rawMonth = c.req.query('month');
     const monthParam = /^\d{4}-\d{2}$/.test(rawMonth || '') ? rawMonth : londonToday.slice(0, 7);
 
@@ -494,7 +257,8 @@ publicApi.get('/api/calendar', async c => {
     return c.html(html`<p class="error-text">⚠️ Unable to load calendar right now.</p>`, 500);
   }
 });
-publicApi.get('/api/upcoming', async c => {
+
+hallBookings.get('/api/upcoming', async c => {
   const db = c.env.village_hall;
 
   try {
@@ -504,7 +268,7 @@ publicApi.get('/api/upcoming', async c => {
     const dedupe = c.req.query('dedupe') === '1';
     const compact = c.req.query('compact') === '1';
 
-    const today = getLondonToday();
+    const today = getUkToday();
     const [y, m, d] = today.split('-').map(Number);
     const startDt = includePast ? new Date(Date.UTC(y, m - 1, d - 365)) : new Date(Date.UTC(y, m - 1, d));
     const startDate = startDt.toISOString().slice(0, 10);
@@ -599,4 +363,4 @@ publicApi.get('/api/upcoming', async c => {
   }
 });
 
-export default publicApi;
+export default hallBookings;
