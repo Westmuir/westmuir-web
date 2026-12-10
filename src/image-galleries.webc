@@ -1,0 +1,30 @@
+---js
+
+const pagination = {
+  data: "galleriesMeta",
+  size: 1,
+  alias: "gallery",
+  resolve: "values",       // ← critical: galleriesMeta is an object keyed by slug
+  // addAllPagesToCollections: true,   // optional
+};
+
+const eleventyExcludeFromCollections = true;
+
+const eleventyComputed = {
+  title: function (data) {
+    return data.gallery?.title ?? "Gallery";
+  },
+  permalink: function (data) {
+    return `/galleries/${data.gallery.slug}/`;
+  },
+};
+---
+
+<h1 @text="gallery.title"></h1>
+<p webc:if="gallery.description" @text="gallery.description"></p>
+
+<image-lightbox-gallery
+  class="image-gallery-section"
+  :collection="$data.galleries[gallery.slug]"
+  :layout="gallery.defaultLayout"
+></image-lightbox-gallery>

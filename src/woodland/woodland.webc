@@ -122,6 +122,10 @@ headerAlt: "woodland walkway"
   <h3>Hedge laying - April 2026</h3>
 </image-lightbox-gallery>
 
+<div class="breakout">
+  <a href="/galleries/" title="More image galleries">More Image Galleries →</a>
+</div>
+
 <style>
   editorial-block {
     --pane-bg: hsl(47.1, 83.5%, 59.6%);

@@ -1,0 +1,155 @@
+---
+layout: base.webc
+title: Galleries
+eleventyExcludeFromCollections: true
+---
+
+<section class="galleries-index breakout">
+  <header class="galleries-header">
+    <h1>Galleries</h1>
+    <p>Photo collections from the woodland, the village, and beyond.</p>
+  </header>
+
+  <!-- Enhancement adds this; hidden without JS -->
+  <div class="galleries-filter" hidden>
+    <input
+      type="search"
+      class="galleries-filter-input"
+      placeholder="Filter galleries…"
+      aria-label="Filter galleries by name or description"
+    />
+    <p class="galleries-filter-count" aria-live="polite"></p>
+  </div>
+
+  <ul class="galleries-grid" role="list">
+    <li
+      webc:for="gallery of $data.galleriesMeta"
+      class="gallery-card-item"
+      :data-search="`${gallery.title} ${gallery.description}`.toLowerCase()"
+    >
+      <a class="gallery-card" :href="`/galleries/${gallery.slug}/`">
+        <div class="gallery-card-media">
+          <img
+            :src="gallery.coverSrc"
+            :alt="gallery.coverAlt || gallery.title"
+            loading="lazy"
+            sizes="(min-width: 65rem) 320px, (min-width: 45rem) 50vw, 95vw"
+          />
+          <span
+            class="gallery-card-count"
+            @text="`${gallery.count} photos`"
+          ></span>
+        </div>
+        <div class="gallery-card-body">
+          <h2 @text="gallery.title"></h2>
+          <p webc:if="gallery.description" @text="gallery.description"></p>
+        </div>
+      </a>
+    </li>
+  </ul>
+
+  <p class="galleries-empty" hidden>No galleries match that filter.</p>
+</section>
+
+<script src="/js/gallery-index-filter.js" type="module" webc:keep></script>
+<style>
+  .galleries-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--size-5);
+    list-style: none;
+    padding: 0;
+  }
+
+  .gallery-card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    border-radius: var(--radius-3);
+    overflow: hidden;
+    background: var(--surface-1);
+    border: 1px solid var(--surface-2);
+    transition:
+      transform 0.2s var(--ease-out),
+      box-shadow 0.2s var(--ease-out);
+  }
+  .gallery-card:is(:hover, :focus-visible) {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-3);
+  }
+
+  .gallery-card-media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--surface-3);
+  }
+  .gallery-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s var(--ease-out);
+  }
+  .gallery-card:hover .gallery-card-media img {
+    transform: scale(1.03);
+  }
+
+  .gallery-card-count {
+    position: absolute;
+    bottom: var(--size-2);
+    right: var(--size-2);
+    padding: var(--size-1) var(--size-2);
+    font-size: var(--font-size-0);
+    font-weight: var(--font-weight-6);
+    color: white;
+    background: rgb(0 0 0 / 0.6);
+    border-radius: var(--radius-round);
+    backdrop-filter: blur(4px);
+  }
+
+  .gallery-card-body {
+    padding: var(--size-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--size-1);
+  }
+  .gallery-card-body h2 {
+    margin: 0;
+    font-size: var(--font-size-2);
+    font-weight: var(--font-weight-7);
+  }
+  .gallery-card-body p {
+    margin: 0;
+    font-size: var(--font-size-0);
+    color: var(--text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .galleries-filter {
+    margin-bottom: var(--size-4);
+    display: flex;
+    align-items: center;
+    gap: var(--size-3);
+  }
+  .galleries-filter-input {
+    flex: 1;
+    max-width: 28rem;
+    padding: var(--size-2) var(--size-3);
+    border: 1px solid var(--surface-3);
+    border-radius: var(--radius-2);
+    background: var(--surface-1);
+    color: var(--text-primary);
+    font: inherit;
+  }
+  .galleries-filter-count {
+    margin: 0;
+    font-size: var(--font-size-0);
+    color: var(--text-secondary);
+  }
+  .gallery-card-item[hidden] {
+    display: none;
+  }
+</style>

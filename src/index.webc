@@ -72,9 +72,14 @@ headerPosition: center
   </div>
   <image-lightbox-gallery
     class="image-gallery-section"
-    :collection="$data.galleries['woodland-scenes'].slice(0, 5)"
+    :collection="$data.galleries['woodland-hedge-laying'].slice(0, 5)"
     layout="bento"
   ></image-lightbox-gallery>
+  <div class="gallery-footer">
+    <a href="/galleries/" title="More image galleries"
+      >More Image Galleries →</a
+    >
+  </div>
 </section>
 
 <div class="container" name="logos">
@@ -294,7 +299,8 @@ headerPosition: center
     margin-block: var(--size-7);
   }
 
-  .gallery-header {
+  .gallery-header,
+  .gallery-footer {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
@@ -304,6 +310,9 @@ headerPosition: center
 
   .gallery-header h3 {
     margin: 0;
+  }
+  .gallery-footer {
+    margin-block: var(--size-3);
   }
 
   .logo-item img {

@@ -38,7 +38,6 @@
             <p webc:if="item.desc" @text="item.desc"></p>
           </div>
         </button>
-        <figcaption webc:if="layout !== 'bento'" @text="item.alt"></figcaption>
       </figure>
     </div>
 
@@ -373,9 +372,6 @@
   }
   .layout-strip .bento-media img:hover {
     transform: scale(var(--scale-1));
-  }
-  .layout-strip figcaption {
-    display: none;
   }
 
   .layout-strip .bento-content {
