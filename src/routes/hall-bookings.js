@@ -1,7 +1,13 @@
 // src/routes/hall-bookings.js
 import { Hono } from 'hono';
 import { getSessionRole } from '../helpers/auth.js';
-import { formatRecurringBadge, formatTimeRange, formatUkDate, getUkToday } from '../helpers/formatters.js';
+import {
+  formatRecurringBadge,
+  formatTimeRange,
+  formatUkDate,
+  getUkToday,
+  shiftIsoDate,
+} from '../helpers/formatters.js';
 import { html } from '../helpers/html.js';
 import { expandBookingsForRange, getWeekOfMonth, isValidBookingUrl, timesOverlap } from '../helpers/schedule.js';
 
@@ -360,6 +366,45 @@ hallBookings.get('/api/upcoming', async c => {
   } catch (error) {
     console.error('Upcoming diary error:', error);
     return c.html(html`<p class="error-text">⚠️ Unable to load upcoming events right now.</p>`, 500);
+  }
+});
+
+hallBookings.get('/api/calendarJson', async c => {
+  const db = c.env.village_hall;
+  try {
+    const londonToday = getUkToday();
+    const rawMonth = c.req.query('month');
+    const monthParam = /^\d{4}-\d{2}$/.test(rawMonth || '') ? rawMonth : londonToday.slice(0, 7);
+
+    const [year, month] = monthParam.split('-').map(Number);
+    const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    const monthStart = `${monthParam}-01`;
+    const monthEnd = `${monthParam}-${String(daysInMonth).padStart(2, '0')}`;
+
+    // Phase 1 already pads — cheap, and unblocks phase 2
+    const rangeStart = shiftIsoDate(monthStart, -7);
+    const rangeEnd = shiftIsoDate(monthEnd, +7);
+
+    const { results } = await db.prepare("SELECT * FROM bookings WHERE status IN ('approved','tentative')").all();
+
+    const expanded = expandBookingsForRange(results || [], rangeStart, rangeEnd);
+
+    return c.json(
+      {
+        month: monthParam,
+        monthStart,
+        monthEnd,
+        rangeStart,
+        rangeEnd,
+        today: londonToday,
+        bookings: expanded, // already has {date, start_time, end_time, name, url, status}
+      },
+      200,
+      { 'Cache-Control': 'no-cache' },
+    );
+  } catch (error) {
+    console.error('Calendar fetch error:', error);
+    return c.json({ error: 'Unable to load calendar' }, 500);
   }
 });
 

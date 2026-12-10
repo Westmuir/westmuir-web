@@ -1,26 +1,45 @@
 <!-- src/Westmuir Hall/bookings/components/booking-system.webc -->
+<!-- <div class="booking-container breakout"> -->
+<!--   <section class="booking-status"> -->
+<!--     <div class="booking-status-header"> -->
+<!--       <h3>Hall Availability Calendar</h3> -->
+<!--       <a class="booking-cta-btn" href="/contact/">Enquire About Booking</a> -->
+<!--     </div> -->
+<!--     <div -->
+<!--       id="calendar-wrapper" -->
+<!--       hx-get="/api/calendar" -->
+<!--       hx-trigger="load" -->
+<!--       hx-swap="innerHTML" -->
+<!--     > -->
+<!--       <p class="loading-text">Loading calendar...</p> -->
+<!--     </div> -->
+<!--   </section> -->
+<!-- </div> -->
+<!---->
+<!-- src/Westmuir Hall/bookings/components/booking-system.webc -->
 <div class="booking-container breakout">
   <section class="booking-status">
     <div class="booking-status-header">
       <h3>Hall Availability Calendar</h3>
       <a class="booking-cta-btn" href="/contact/">Enquire About Booking</a>
     </div>
-    <div id="calendar-wrapper" hx-get="/api/calendar" hx-trigger="load" hx-swap="innerHTML">
-      <p class="loading-text">Loading calendar...</p>
-    </div>
+    <hall-calendar></hall-calendar>
+    <div id="day-bookings-panel"></div>
   </section>
 </div>
+
+<script src="/js/hall-calendar.js" type="module" webc:keep></script>
 
 <script webc:keep>
   (() => {
     const isAdmin = document.cookie
-      .split(';')
-      .some(c => c.trim() === 'user_role=admin');
+      .split(";")
+      .some((c) => c.trim() === "user_role=admin");
     if (!isAdmin) return;
-    const btn = document.querySelector('.booking-cta-btn');
+    const btn = document.querySelector(".booking-cta-btn");
     if (btn) {
-      btn.href = '/admin/';
-      btn.textContent = 'Manage Bookings';
+      btn.href = "/admin/";
+      btn.textContent = "Manage Bookings";
     }
   })();
 </script>

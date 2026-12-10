@@ -38,6 +38,18 @@ export function getUkToday() {
 }
 
 /**
+ * Shift an ISO date (YYYY-MM-DD) by N days.
+ * Positive N moves forward, negative N moves back.
+ * Pure UTC arithmetic — no DST, no timezone drift.
+ */
+export function shiftIsoDate(iso, days) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() + days);
+  return dt.toISOString().slice(0, 10);
+}
+
+/**
  * Format a booking's time range for display.
  */
 export function formatTimeRange(startTime, endTime) {
